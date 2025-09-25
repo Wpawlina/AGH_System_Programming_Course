@@ -1,0 +1,63 @@
+#!/bin/bash
+
+checkFile()
+{
+    if [ $# -lt 2 ]; then
+        echo "Bad arguments"
+    fi
+
+
+    if [ ! -d $1 ]; then
+        echo "First argument is not a directory"
+        exit 1
+    fi
+    if [ ! -d $2 ]; then
+        echo "Second argument is not a directory"
+        exit 1
+    fi
+    if [ ! -r $1 ]; then
+        echo "First argument is not readable"
+        exit 1
+    fi
+    if [ ! -r $2 ]; then
+        echo "Second argument is not readable"
+        exit 1
+    fi
+
+
+    
+    listOfFiles=$(ls $1)
+    for file in $listOfFiles; do
+            if [ -f $1/$file ]; then
+                ext=$(echo "$file" | awk -F. '{print $NF}')
+                if [ "$ext" != "txt" ]; then
+                    continue
+                fi
+
+                if [ ! -f "$2/$file" ]; then
+                    echo "File $file does not exist in $2"
+                    continue
+                fi
+
+                if [ $(md5sum $1/$file | cut -d ' ' -f 1) != $(md5sum $2/$file | cut -d ' ' -f 1) ]; then
+                    echo "File $file is different in $1 and $2"
+                fi
+                        
+            elif [ -d $1/$file ]; then
+                checkFile $1/$file $2/$file
+            else
+                echo "$file is not a file or directory"
+                
+            fi
+    done
+}
+
+
+
+if [ $# -lt 2 ]; then
+        echo "Bad arguments"
+fi
+
+
+
+checkFile $1 $2 

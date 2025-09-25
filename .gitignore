@@ -1,0 +1,11 @@
+*.exe
+*.o
+*/.vscode/
+.vscode/
+q_1130_1300/
+kolos/
+*.tar
+*.gz
+*.a
+*.so
+*.tar.gz
